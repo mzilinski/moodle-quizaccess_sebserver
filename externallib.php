@@ -383,7 +383,10 @@ class quizaccess_sebserver_external extends external_api{
             $courseinfo['id'] = $course->id;
             $courseinfo['fullname'] = \core_external\util::format_string($course->fullname, $context->id);
             $courseinfo['shortname'] = \core_external\util::format_string($course->shortname, $context->id);
-            $courseinfo['startdate'] = $course->startdate;
+            // Local fork (moodle53): SEB Server 3.0.2 falls back to the course start date for quizzes
+            // without timeopen and throws a NullPointerException when that is 0, which drops the whole
+            // course page from the exam lookup. Report the creation time instead of 0.
+            $courseinfo['startdate'] = $course->startdate ?: $course->timecreated;
             $courseinfo['enddate'] = $course->enddate;
 
             $courseadmin = has_capability('moodle/course:update', $context);
